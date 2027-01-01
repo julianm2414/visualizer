@@ -27,8 +27,8 @@ u { text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoratio
 #notes, #looks { transition: opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1); }
 #notes { position: fixed; left: calc(18px + var(--l)); top: calc(20px + var(--t)); width: min(56vw, 330px); }
 #notes > * { display: block; min-height: 40px; padding: 9px 0; }
-#notes p { margin: 0; } #ways { min-height: 0; padding: 0 0 10px; opacity: .8; } #ways button, #nudge button { padding: 8px 0; margin: -8px 0; }
-#nudge { min-height: 0; padding: 0 0 10px; opacity: .8; }
+#notes p { margin: 0; } #ways { min-height: 0; padding: 0 0 10px; opacity: .8; } #ways button, #nudge button, #deck button { padding: 8px 0; margin: -8px 0; }
+#nudge, #deck { min-height: 0; padding: 0 0 10px; opacity: .8; }
 #say { color: var(--hi); font-weight: 650; }
 #looks { position: fixed; right: 0; top: calc(14px + var(--t)); padding: 6px calc(18px + var(--r)) 6px 40px; touch-action: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
 #looks button { display: block; height: var(--row, 36px); line-height: var(--row, 36px); font-size: calc(var(--row, 36px) * .56); white-space: nowrap; font-stretch: 62%; font-weight: 420; opacity: .78; transition: font-stretch .16s, font-weight .16s, opacity .16s; }
@@ -55,6 +55,8 @@ input { display: none; }
   <button id="mic"></button>
   <p id="ways">or <button id="tap"><u>tap the beat</u></button>, <button id="file"><u>give it a file</u></button>, <button id="test"><u>make a beat up</u></button>.</p>
   <button id="spot"></button>
+  <button id="here"></button>
+  <p id="deck"><button id="back"><u>back</u></button>, <button id="hold"><u>pause</u></button>, <button id="skip"><u>next</u></button>.</p>
   <button id="tvb"></button>
   <p id="nudge"><button id="line"><u>line it up</u></button>, or a bit <button id="soon"><u>sooner</u></button>, <button id="later"><u>later</u></button>.</p>
   <button id="gard"></button>

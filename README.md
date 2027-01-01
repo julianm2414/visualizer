@@ -4,13 +4,14 @@ A full-screen music visualizer, made for a phone mirrored to a TV. Every song ha
 
 Open it here: https://julianm2414.github.io/visualizer/
 
-It follows Spotify (what is playing, nothing else), a microphone, a music file, or beats you tap in. It runs entirely in the browser. Logins and the garden stay on your own phone. Nothing the microphone hears or the camera sees is kept or sent.
+It follows Spotify, a microphone, a music file, or beats you tap in. With Spotify Premium the music can play on the page itself, through Spotify's own web player. It runs entirely in the browser. Logins and the garden stay on your own phone. Nothing the microphone hears or the camera sees is kept or sent.
 
 ## On a TV
 
 1. Open the page, tap "it doesn't know what song this is" to connect Spotify, then tap "it can't hear anything yet" so it can listen.
-2. Mirror the phone to the TV, turn it sideways, and play the song out loud.
-3. Tap "it's on this phone" so it says "it's on a tv", then "line it up".
+2. In the Spotify app, play something. Come back, mirror the phone to the TV, and turn it sideways.
+3. Tap "the music plays in the spotify app" so it says "right here". An iPhone lets only one app use the sound at a time, so the page has to be the one that plays and listens.
+4. Tap "it's on this phone" so it says "it's on a tv", then "line it up".
 
 ## How it is put together
 
