@@ -1,6 +1,6 @@
 /* Where this page lives once it is online. Spotify only sends people back to this exact address. */
 const CLIENT = 'b0e0137cf33449d8a7012214de5aac49', HOME = 'https://julianm2414.github.io/visualizer/';
-const $ = i => document.getElementById(i), say = t => { $('say').textContent = t; };
+const $ = i => document.getElementById(i), say = t => { saidAt = performance.now(); $('say').textContent = t; }; let saidAt = 0;
 const store = { get(k) { try { return localStorage.getItem('viz-' + k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('viz-' + k) : localStorage.setItem('viz-' + k, v); } catch (e) {} } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2;
 
@@ -21,19 +21,19 @@ const FLOW = 'vec3 flow(vec3 p,float T){return vec3(sin(p.y*2.1+T*.6)+cos(p.z*1.
 /* ---- physics. every particle has a place and a speed, and the graphics chip pushes all of them around each frame.
    body: a spring pulls each one home. sand: it slides to the quiet lines of a ringing plate. magnets: it streams out of moving taps and bends around moving magnets. ---- */
 const SIM = prog(`in vec3 iP,iV,iC,aB,cB;in vec4 aR;out vec3 oP,oV,oC;
-uniform float dt,T,bass,mid,kick,wave,burst,grip,sand,mag,size,touch,life,wob;uniform vec3 plate,cam,lift,c1,c2,c3;uniform vec2 ps;uniform vec4 mg[4];uniform mat3 rot;uniform vec2 asp;uniform sampler2D fl;
+uniform float dt,T,bass,mid,kick,wave,burst,grip,sand,mag,size,touch,life,wob,snare,twist;uniform vec3 plate,cam,lift,c1,c2,c3;uniform vec2 ps;uniform vec4 mg[4];uniform mat3 rot;uniform vec2 asp;uniform sampler2D fl;
 ${FLOW}float chl(vec2 q){const float a=3.14159;return cos(plate.x*a*q.x)*cos(plate.y*a*q.y)+plate.z*cos(plate.y*a*q.x)*cos(plate.x*a*q.y);}
 vec3 tapAt(float i,float t){float a=i*2.0944+t*(.31+.07*i),b=t*(.23+.05*i)+i*1.7;return vec3(cos(a)*cos(b),sin(b),sin(a)*cos(b))*(1.05+.25*sin(t*.4+i));}
 float hh(float n){return fract(sin(n)*43758.5453);}
 void main(){vec3 p=iP,v=iV,a=vec3(0.);float body=clamp(1.-sand-mag,0.,1.),g=smoothstep(aR.w*.55,aR.w*.55+.45,grip),r=length(p)+1e-4;vec3 n=p/r;
- if(body>.01){vec3 home=aB*size*(1.+bass*(.03+.22*aR.x*aR.x*aR.x));float loose=step(.94,aR.z);vec3 f=flow(p*1.3+aR.xyz*1.5,T);
+ if(body>.01){vec3 home=aB*size*(1.+bass*(.02+.1*aR.x*aR.x*aR.x));float loose=step(.94,aR.z);vec3 f=flow(p*1.3+aR.xyz*1.5,T);
   a+=body*((home-p)*mix(.8,48.,g)*(1.-.94*loose)-v*mix(1.1,7.5,g)*(1.-.7*loose)+wob*(f*(3.4*(1.-g)+.5+mid*2.2+loose*1.6)+flow(p*3.2+f,T*1.7)*(.5+mid*1.8))+cross(vec3(0.,1.,0.),p)*mid*1.6);}
  if(sand>.01){vec2 q=p.xz/ps;float e=.01,s=chl(q);vec2 gr=vec2(chl(q+vec2(e,0.)),chl(q+vec2(0.,e)))-s;gr=gr/e;gr=s*gr/(dot(gr,gr)+2.5);vec2 hm=(aR.xy*2.-1.)*ps;float q1=hh(aR.x*91.7+aR.w*17.3+fract(T)*7.1),q2=hh(aR.y*73.1+aR.z*29.3+fract(T)*5.3);
   vec2 sh=(vec2(q1,q2)-.5)*min(abs(s),.8)*(10.+46.*bass+80.*kick);vec2 wall=-sign(q)*max(abs(q)-1.,0.)*60.;
   a+=sand*vec3(-gr.x*ps.x*(58.+40.*bass)+sh.x+wall.x+(hm.x-p.x)*.45-v.x*8.,(s*(.05+.30*bass+.35*kick)*(.4+aR.z)-p.y)*90.-v.y*13.,-gr.y*ps.y*(58.+40.*bass)+sh.y+wall.y+(hm.y-p.z)*.45-v.z*8.);}
  if(mag>.01){for(int i=0;i<4;i++){vec3 d=mg[i].xyz-p;float r2=dot(d,d)+.06;a+=mag*(d*mg[i].w*(.55+.5*bass)/(r2*sqrt(r2))+cross(v,normalize(mg[i].xyz+1e-3))*mg[i].w*1.1/(r2+.3));}
   a+=mag*(-v*.42-n*max(r-1.6,0.)*9.+f0(p)*.35);if(aR.z>.95){int k=int(aR.x*4.);vec3 o=normalize(aR.yxw-.5+1e-3),h=mg[k].xyz+o*(.075+.06*kick)*(1.3+mg[k].w*.4);a=mix(a,(h-p)*160.-v*18.,mag);}}
- a+=n*exp(-pow(abs(r-wave)*4.,2.))*kick*(7.+52.*aR.y*aR.y)*(1.-sand);a+=(aR.xyz-.5)*burst*95.*aR.w;
+ a+=n*exp(-pow(abs(r-wave)*4.,2.))*kick*(7.+52.*aR.y*aR.y)*(1.-sand);a+=(aR.xyz-.5)*burst*95.*aR.w;a+=cross(vec3(0.,1.,0.),p)*(sin(p.y*2.6)*30.+9.)*snare*twist*(1.-sand);
  /* the finger: whatever is moving in the liquid behind the glass drags the particles with it */
  vec3 w=rot*p+lift;float z=cam.z-w.z;if(z>.3){vec2 u=.5+(w.xy-cam.xy)*1.075/asp/z;vec2 k=textureLod(fl,u,0.).xy;a+=(vec3(k,0.)*rot)*touch*z*3.2;}
  v+=clamp(a,-160.,160.)*dt;float sp=length(v);v*=min(1.,7./(sp+1e-4));p+=v*dt;
@@ -42,12 +42,15 @@ void main(){vec3 p=iP,v=iV,a=vec3(0.);float body=clamp(1.-sand-mag,0.,1.),g=smoo
  vec3 cc=cB;if(mag>.02){float i=floor(aR.x*6.);vec3 k=i<2.?c1:i<4.?c2:c3;cc=mix(cc,aR.z>.95?mix(k,vec3(1.),.6)*1.6:k,mag);}if(sand>.02)cc=mix(cc,mix(c1,c2,smoothstep(.25,.75,aR.x*.5+.25*(p.z/ps.y+1.)))*(aR.y>.9?1.9:1.),sand);oP=p;oV=v;oC=mix(iC,cc,1.-exp(-dt*(.4+2.4*g)));gl_Position=vec4(0.);}`.replace('float hh(', 'vec3 f0(vec3 p){return flow(p*.9,T*.7)*.7;}\nfloat hh('), 'out vec4 o;void main(){o=vec4(0.);}', ['iP', 'iV', 'iC', 'aB', 'cB', 'aR'], ['oP', 'oV', 'oC']);
 
 /* ---- the particles, drawn. each one also writes down how it is moving, for the datamosh and for the liquid ---- */
-const DOT = prog(`in vec3 iP,iV,iC;in vec4 aR;uniform float dt,high,kick,dpr,focus,fast;uniform vec2 asp;uniform mat3 rot,rotP;uniform vec3 cam,camP,lift,liftP;out vec4 col;out vec3 mv;
+const DOT = prog(`in vec3 iP,iV,iC;in vec4 aR;uniform float dt,high,kick,dpr,focus,fast,react,sand,hat,hseed;uniform vec4 mv1,mv2;uniform sampler2D ear;uniform vec2 asp;uniform mat3 rot,rotP;uniform vec3 cam,camP,lift,liftP;out vec4 col;out vec3 mv;
 vec2 scr(vec3 p,vec3 c,out float z){z=c.z-p.z;return (p.xy-c.xy)*2.15/asp/max(z,.05);}
-void main(){float z,z2;vec3 p=rot*iP+lift,b=rotP*(iP-iV*dt)+liftP;vec2 a=scr(p,cam,z),o=scr(b,camP,z2);gl_Position=z<.3?vec4(9.,9.,0.,1.):vec4(a,0.,1.);
- float base=(1.05+aR.x*aR.x*2.6)*(1.+high*aR.y*1.5)*dpr*2.1/max(z,.3),coc=min(abs(z-focus)*2.*dpr/max(z,.5),9.*dpr)*step(.8,aR.y),sz=clamp(base+coc,1.,34.*dpr);gl_PointSize=sz;
+/* low notes live at the bottom of the body and high ones at the top, the same on both sides. m: voice, how high the voice is, beat pulse, kick */
+vec3 dance(vec3 p,float row,vec4 m,out float lit){float r=length(p)+1e-4,u=clamp(atan(abs(p.x)+.02,-p.y)/3.14159+(aR.w-.5)*.09,.02,.98);vec2 e=textureLod(ear,vec2(u,row),0.).rg;float up=exp(-pow((p.y-mix(-.9,.95,m.y))*3.6,2.))*m.x,sp=aR.x*aR.x*aR.x,k=react*(1.-sand);lit=e.r*.8+e.g*1.5*step(.5,aR.y)+up*1.7;
+ return p*(1.+(.065*m.z+.10*m.w)*k)+p/r*k*(e.r*e.r*(.07+.46*sp)+e.g*(.06+.26*aR.y*aR.y)+up*(.09+.3*sp));}
+void main(){float z,z2,lit,l2;vec3 p=rot*dance(iP,.25,mv1,lit)+lift,b=rotP*dance(iP-iV*dt,.75,mv2,l2)+liftP;vec2 a=scr(p,cam,z),o=scr(b,camP,z2);gl_Position=z<.3?vec4(9.,9.,0.,1.):vec4(a,0.,1.);
+ float base=(1.05+aR.x*aR.x*2.6)*(1.+high*aR.y*1.5)*dpr*2.1/max(z,.3)*(1.+hat*1.1*step(.94,fract(aR.z*13.7+hseed))+.1*lit),coc=min(abs(z-focus)*2.*dpr/max(z,.5),9.*dpr)*step(.8,aR.y),sz=clamp(base+coc,1.,34.*dpr);gl_PointSize=sz;
  float dim=clamp(base*base/(sz*sz),.012,1.),f=clamp((p.z-lift.z+1.7)/2.6,.1,1.),s=length(iV);
- col=vec4(iC*(.3+.9*f)*(1.+kick*.5+high*step(.94,aR.y)*3.+min(s*.22,.9)*(1.+fast*1.5))*mix(1.,dim*2.2,step(.5,coc)),1.);mv=vec3((a-o)*.5,1.);}`,
+ col=vec4(iC*(.3+.9*f)*(.45+lit*.7+hat*4.*step(.94,fract(aR.z*13.7+hseed))+high*step(.95,aR.y)*1.5+min(s*.22,.9)*(1.+fast*1.5))*mix(1.,dim*2.2,step(.5,coc)),1.);mv=vec3((a-o)*.5,1.);}`,
 `layout(location=0) out vec4 o;layout(location=1) out vec4 v;in vec4 col;in vec3 mv;uniform float gain;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));o=vec4(col.rgb*a*gain,0.);v=vec4(mv.xy*a,0.,a);}`, ['iP', 'iV', 'iC', 'aR']);
 
 /* ---- the line: the sound wave itself, as a ring, a horizon, a spiral, a knot, or a swinging-pendulum drawing ---- */
@@ -90,18 +93,18 @@ void main(){vec2 p=(v-.5)*2.*asp;vec3 c=vec3(0.);float r=length(p)+1e-4;
  o=vec4(c,1.);}`);
 
 /* ---- the tunnel: a real 3D cave, folded into a pattern, flown through at the speed of the music ---- */
-const TUN = prog(FULL, `in vec2 v;out vec4 o;uniform float T,go,bass,mid,kick,ring,sym,amt;uniform vec2 asp;uniform vec3 c1,c2,c3,bg;uniform vec4 e1,e2;
+const TUN = prog(FULL, `in vec2 v;out vec4 o;uniform sampler2D ear;uniform float T,go,bass,mid,kick,ring,sym,amt;uniform vec2 asp;uniform vec3 c1,c2,c3,bg;uniform vec4 e1,e2;
 vec2 pth(float z){return vec2(sin(z*.21)*.55+sin(z*.083)*.5,cos(z*.17)*.5);}
 float G;float mp(vec3 p){vec2 q=p.xy-pth(p.z);float a=p.z*(.10+.18*(e1.x-.5)),s=sin(a),c=cos(a);q=mat2(c,-s,s,c)*q;float r=length(q)+1e-5,se=6.28318/sym,an=atan(q.y,q.x+1e-9);an=abs(mod(an,se)-se*.5);q=vec2(cos(an),sin(an))*r;vec3 k=vec3(q,p.z*.8)*(2.3+2.2*e1.y);G=dot(sin(k),cos(k.yzx));float w=G*(.30+.16*bass);w+=.06*dot(sin(k*3.1),cos(k.zxy*2.7));return (1.12-r+w)*.5;}
 void main(){vec2 p=(v*2.-1.)*asp;vec3 ro=vec3(pth(go),go),tg=vec3(pth(go+1.6),go+1.6),f=normalize(tg-ro),s=normalize(cross(vec3(sin(T*.13)*.4,1.,0.),f)),u=cross(f,s),rd=normalize(p.x*s+p.y*u+(1.15-.25*kick)*f);float t=.05,d=0.;vec3 gl=vec3(0.);
  for(int i=0;i<46;i++){vec3 q=ro+rd*t;d=mp(q);float b=exp(-pow(abs(fract((q.z-go)*.12-ring)-.5)*9.,2.));gl+=mix(c1,c3,.5+.5*sin(q.z*.7))*(.0035+.03*b*kick+.006*b)/(.02+d*d*6.);if(d<.004||t>15.)break;t+=max(d,.012);}
- vec3 c=gl*.16;if(t<15.){vec3 q=ro+rd*t;float e=.01,g0=G,m=mp(q);vec3 n=normalize(vec3(mp(q+vec3(e,0,0))-m,mp(q+vec3(0,e,0))-m,mp(q+vec3(0,0,e))-m));vec3 l=normalize(ro+f*2.5-q);float df=max(dot(n,l),0.),sp=pow(max(dot(reflect(rd,n),l),0.),22.),fr=pow(1.-max(dot(n,-rd),0.),3.);float cr=.5+.5*sin(g0*9.+q.z*2.);vec3 al=mix(mix(c1,c2,.5+.5*sin(q.z*.8+g0*1.8)),c3,smoothstep(.2,1.1,g0));al*=al*1.5;float hd=max(dot(n,-rd),0.)*.27+.32*pow(max(dot(n,normalize(ro+f*.9+u*.4-q)),0.),2.);c+=(al*(df*df*.9+hd+.03)*(.35+.65*cr)+sp*.5*mix(al,vec3(1.),.5)+c2*fr*.35)*exp(-t*.2);}
+ vec3 c=gl*.16;if(t<15.){vec3 q=ro+rd*t;float e=.01,g0=G,m=mp(q);vec3 n=normalize(vec3(mp(q+vec3(e,0,0))-m,mp(q+vec3(0,e,0))-m,mp(q+vec3(0,0,e))-m));vec3 l=normalize(ro+f*2.5-q);float df=max(dot(n,l),0.),sp=pow(max(dot(reflect(rd,n),l),0.),22.),fr=pow(1.-max(dot(n,-rd),0.),3.);float cr=.5+.5*sin(g0*9.+q.z*2.);vec3 al=mix(mix(c1,c2,.5+.5*sin(q.z*.8+g0*1.8)),c3,smoothstep(.2,1.1,g0));al*=al*1.5;float hd=max(dot(n,-rd),0.)*.27+.32*pow(max(dot(n,normalize(ro+f*.9+u*.4-q)),0.),2.);c+=(al*(df*df*.9+hd+.03)*(.35+.65*cr)*(.45+1.5*textureLod(ear,vec2(clamp(atan(abs(q.x-pth(q.z).x),-(q.y-pth(q.z).y))/3.14159,.02,.98),.25),0.).r)+sp*.5*mix(al,vec3(1.),.5)+c2*fr*.35)*exp(-t*.2);}
  o=vec4(mix(c,bg*1.5,smoothstep(5.,15.,t)*.6)*amt,1.);}`);
 
 /* ---- memory: the last picture, pushed along by this song's equations and by the liquid. this is how the old Winamp visualizers worked ---- */
-const MEM = prog(FULL, NOISE + `in vec2 v;out vec4 o;uniform sampler2D prev,now,vel,fl;uniform vec4 e1,e2;uniform float T,dt,kick,bass,mid,seed,melt,real,decay,eqA,flA,drift,mosh,sharp,dimmer;uniform vec2 px,asp;
+const MEM = prog(FULL, NOISE + `in vec2 v;out vec4 o;uniform sampler2D prev,now,vel,fl;uniform vec4 e1,e2;uniform float T,dt,kick,bass,mid,seed,melt,real,decay,eqA,flA,snap,drift,mosh,sharp,dimmer;uniform vec2 px,asp;
 void main(){vec2 c=(v-.5)*asp;float r=length(c)+1e-4,k60=dt*60.;
- float zm=1.-(.011*(e1.x-.25)+.012*(e1.y-.4)*sin(r*(5.+9.*e1.z)-T*.7)+.018*kick)*k60*eqA,an=(.011*(e1.w-.5)+.014*(e2.x-.5)*sin(r*(4.+8.*e2.y)+T*.5)+.006*mid*(e2.z-.5))*k60*eqA;
+ float zm=1.-(.011*(e1.x-.25)+.012*(e1.y-.4)*sin(r*(5.+9.*e1.z)-T*.7)+.018*kick)*k60*eqA,an=(.011*(e1.w-.5)+.014*(e2.x-.5)*sin(r*(4.+8.*e2.y)+T*.5)+.006*mid*(e2.z-.5)+.055*snap)*k60*eqA;
  vec2 w=mat2(cos(an),-sin(an),sin(an),cos(an))*c*zm+vec2(sin(c.y*(6.+10.*e2.z)+T*.8),cos(c.x*(6.+10.*e2.w)-T*.7))*.0011*(1.+2.*mid)*k60*eqA;
  vec2 ld=texture(fl,v).xy*dt/(2.*asp);vec2 b0=.5+w/asp-ld*flA+vec2(sin(v.y*9.+T*.7)*.0016,-.0014-.002*bass)*k60*drift;
  vec3 a=texture(prev,b0).rgb;if(drift>.02)a=mix(a,(texture(prev,b0+vec2(px.x*2.,0.)).rgb+texture(prev,b0-vec2(px.x*2.,0.)).rgb)*.5,.4*drift);
@@ -120,11 +123,11 @@ vec3 S(vec2 u,float s){return vec3(texture(t,u+vec2(s,0)).r,texture(t,u).g,textu
 float L(vec2 u){return dot(texture(t,u).rgb*.35+texture(g,u).rgb*.65,vec3(.3,.5,.2));}
 void main(){vec2 u=v;
  if(fold>.5){vec2 c=(v-.5)*asp;float r=length(c)+1e-5,a=atan(c.y,c.x+1e-9)+T*.06,se=6.28318/sym;a=abs(mod(a,se)-se*.5);u=.5+vec2(cos(a),sin(a))*r/asp;u=1.-abs(1.-mod(abs(u),2.));}
- u=.5+(u-.5)*(1.-.022*kick);float line=floor(v.y/px.y/2.);u.x+=vhs*(sin(v.y*40.+T*2.)*.0008+(h1(vec2(line,floor(T*24.)))-.5)*.0028);float tb=fract(v.y+T*.06);u.x+=vhs*smoothstep(.06,0.,abs(tb-.5))*.02*sin(v.y*300.+T*20.);
+ u=.5+(u-.5)*(1.-.032*kick);float line=floor(v.y/px.y/2.);u.x+=vhs*(sin(v.y*40.+T*2.)*.0008+(h1(vec2(line,floor(T*24.)))-.5)*.0028);float tb=fract(v.y+T*.06);u.x+=vhs*smoothstep(.06,0.,abs(tb-.5))*.02*sin(v.y*300.+T*20.);
  float s=chr+vhs*.0055+mosh*(.002+.014*kick);vec3 c=S(u,s),b=texture(g,u).rgb,b2=texture(g2,u).rgb;float cov=texture(t,u).a;
  if(liq>.01){vec2 e=px*2.6;float h=L(u),hx=L(u+vec2(e.x,0.))-L(u-vec2(e.x,0.)),hy=L(u+vec2(0.,e.y))-L(u-vec2(0.,e.y));vec3 n=normalize(vec3(-hx,-hy,.10)),l=normalize(vec3(.5*sin(T*.3),.75,.65));float df=max(dot(n,l),0.),sp=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),60.)*smoothstep(.03,.2,h);vec3 q=c*(.30+1.05*df)+sp*(.28+.7*c)+c2*pow(1.-n.z,1.5)*.28*smoothstep(.02,.2,h);c=mix(c,q,liq);}
  if(vhs>.01){vec3 bl=(texture(t,u+vec2(.012,0)).rgb+texture(t,u-vec2(.012,0)).rgb)*.5;float y=dot(c,vec3(.3,.59,.11));c=mix(c,y+(bl-dot(bl,vec3(.3,.59,.11)))*1.3,vhs*.5);}
  vec3 wo=texture(wd,u).rgb;c=c*(1.-.2*duck)+wo*wor*(1.-.7*duck*step(wor,1.01))*(1.-cov)*(1.-.7*clamp(dot(c,vec3(.4)),0.,1.));
- c+=(b*blm+b2*blm*.55)*(1.+kick*.5+flash);float r=length((v-.5)*vec2(1.,.8));c+=bg*(1.15-r)*(.5+bass*.55)*(1.-cov);
+ c+=(b*blm+b2*blm*.55)*(1.+kick*.15+flash);float r=length((v-.5)*vec2(1.,.8));c+=bg*(1.15-r)*(.5+bass*.55)*(1.-cov);
  float gy=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(gy),c,sat));c=mix(c,c*vec3(1.1,.99,.84)+vec3(.05,.03,.035),vhs);c*=1.-vhs*.12*step(.5,fract(gl_FragCoord.y/3.));
  c+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*(.022+vhs*.085+mosh*.03);c*=1.-r*r*.85;c=c*(1.+.15*c)/(1.+.22*c);o=vec4(c,1);}`);
