@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Song creatures</title>
+<meta name="claude:search" content="A full-screen music visualizer made for a phone mirrored to a TV. Every song hatches its own creature out of a hundred thousand particles: a phoenix, an octopus, a serpent, a jellyfish and more, in the colours of the record. They dance to the kick, snare, hats and voice, remember the chorus, grow older the more a song is played, and live on in a garden you can walk through. Thirteen looks, rare creatures, and a camera look that turns you into particles. Follows Spotify, a microphone, a music file, or beats you tap in.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Creatures">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#000000">
+<style>
+/* Anybody, by Tyler Finck / ETC. SIL Open Font License 1.1, https://scripts.sil.org/OFL */
+@font-face { font-family: Anybody; src: url(data:font/woff2;base64,__FONT__) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; }
+:root { color-scheme: dark; --hi: #fff; --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; font: 500 15px/1.35 Anybody, Arial, sans-serif; font-stretch: 92%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: inherit; font-stretch: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--hi); outline-offset: 4px; }
+u { text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--hi); font-weight: 750; }
+/* the page is three things laid straight on the picture: what it is doing (left), what it can look like (right), and the song (along the bottom) */
+#shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.28) 55%, rgba(0,0,0,.66)); transition: opacity .35s; }
+#notes, #looks { transition: opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1); }
+#notes { position: fixed; left: calc(18px + var(--l)); top: calc(20px + var(--t)); width: min(56vw, 330px); }
+#notes > * { display: block; min-height: 40px; padding: 9px 0; }
+#notes p { margin: 0; } #ways { min-height: 0; padding: 0 0 10px; opacity: .8; } #ways button, #nudge button, #deck button { padding: 8px 0; margin: -8px 0; }
+#nudge, #deck { min-height: 0; padding: 0 0 10px; opacity: .8; }
+#say { color: var(--hi); font-weight: 650; }
+#looks { position: fixed; right: 0; top: calc(14px + var(--t)); padding: 6px calc(18px + var(--r)) 6px 40px; touch-action: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+#looks button { display: block; height: var(--row, 36px); line-height: var(--row, 36px); font-size: calc(var(--row, 36px) * .56); white-space: nowrap; font-stretch: 62%; font-weight: 420; opacity: .78; transition: font-stretch .16s, font-weight .16s, opacity .16s; }
+#looks button.near { font-stretch: 92%; opacity: 1; } #looks button.on { font-stretch: 148%; font-weight: 900; color: var(--hi); opacity: 1; }
+#song { position: fixed; left: calc(18px + var(--l)); right: calc(18px + var(--r)); bottom: calc(16px + var(--b)); display: flex; align-items: flex-end; gap: 14px; transition: opacity .6s; }
+#art { width: 64px; height: 64px; border-radius: 4px; flex: none; display: none; }
+#words { min-width: 0; flex: 1; } #ttl { font-weight: 800; line-height: .90; letter-spacing: -.01em; margin: 0 0 5px; text-transform: lowercase; overflow: hidden; padding: .1em 0 .14em; margin-bottom: -2px; } #ttl .w { display: inline-block; white-space: nowrap; margin-right: .26em; }
+#who { font-size: 15px; } #what { opacity: .85; font-size: 13px; } #open { color: inherit; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.quiet #notes { opacity: 0; transform: translateX(-24px); pointer-events: none; } .quiet #looks { opacity: 0; transform: translateX(24px); pointer-events: none; } .quiet #shade { opacity: 0; } .quiet #song { opacity: 0; pointer-events: none; }
+.quiet.card #song { opacity: 1; } .quiet.card #shade { opacity: 1; background: linear-gradient(transparent 55%, rgba(0,0,0,.6)); }
+.other #art, .other #open { display: none !important; } .quiet.card #art { width: 92px; height: 92px; } .quiet.card #who { font-size: 20px; } .quiet.card #what { font-size: 16px; }
+#pad { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: grid; place-content: center; text-align: center; gap: 20px; padding: 24px; touch-action: none; }
+#pad b { font-size: clamp(26px, 6.5vw, 54px); line-height: .95; font-stretch: 130%; font-weight: 850; max-width: 15ch; margin: 0 auto; } #pad i { font-style: normal; color: var(--hi); min-height: 1.4em; font-size: 18px; } #dot { width: 30vmin; height: 30vmin; border-radius: 50%; background: #fff; opacity: .07; margin: 0 auto; } #pad button { min-height: 44px; text-align: center; }
+input { display: none; }
+[hidden] { display: none !important; }
+@media (orientation: landscape) and (max-height: 520px) { #notes { top: calc(12px + var(--t)); width: 40vw; } #notes > * { min-height: 32px; padding: 5px 0; } html, body { font-size: 14px; } #looks { top: calc(6px + var(--t)); } body:not(.quiet) #song { left: calc(42vw + var(--l)); right: calc(130px + var(--r)); } #pad { grid-template-columns: auto auto; align-items: center; column-gap: 40px; text-align: left; } #pad b { font-size: 30px; margin: 0; } #pad i { grid-column: 2; } #pad button { grid-column: 2; text-align: left; } #dot { width: 62vmin; height: 62vmin; grid-row: 1 / span 3; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Music visualizer. Drag to stir it."></canvas>
+<div id="shade"></div>
+<section id="notes" aria-label="What it is doing">
+  <button id="mic"></button>
+  <p id="ways">or <button id="tap"><u>tap the beat</u></button>, <button id="file"><u>give it a file</u></button>, <button id="test"><u>make a beat up</u></button>.</p>
+  <button id="spot"></button>
+  <button id="here"></button>
+  <p id="deck"><button id="back"><u>back</u></button>, <button id="hold"><u>pause</u></button>, <button id="skip"><u>next</u></button>.</p>
+  <button id="tvb"></button>
+  <p id="nudge"><button id="line"><u>line it up</u></button><span id="nudgew">, or a bit </span><button id="soon"><u>sooner</u></button>, <button id="later"><u>later</u></button>.</p>
+  <button id="gard"></button>
+  <button id="rec"></button>
+  <button id="next"><u>next song</u>.</button>
+  <p id="say" role="status"></p>
+</section>
+<section id="looks" aria-label="What it looks like. Slide up and down."></section>
+<section id="song"><img id="art" alt="" crossorigin="anonymous"><div id="words"><h1 id="ttl"></h1><div id="who"></div><div id="what"></div><a id="open" href="#" hidden>OPEN SPOTIFY</a></div></section>
+<div id="pad" hidden><div id="dot"></div><b id="padt"></b><i id="pads"></i><button id="padx"><u>stop</u></button></div>
+<input id="pick" type="file" accept="audio/*">
+<script>
+(() => {
+'use strict';
