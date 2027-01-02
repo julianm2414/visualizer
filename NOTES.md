@@ -35,8 +35,16 @@ Not checked:
 
 To try it: `powershell -ExecutionPolicy Bypass -File tools\laptop.ps1`, or on Linux `python3 src/build.py` and then `python3 -m http.server`. Open http://localhost:8000 in Chrome. Spotify login only works at the real address.
 
-## Parked: Chrome's "Sharing" banner
-Chrome shows a banner while a tab is shared, even in full screen and in windows the page opens (tested). Julian said leave it for another time. `drafts/banner-addon` is an idea that has never been run: a small Chrome add-on that hands the tab's sound over without the share box. `p48.py` is the change the page needs for it.
+## Chrome's "Sharing" bar: the add-on
+Chrome shows a bar while a tab is shared from the page. The add-on in `addon/` gets the tab's sound without it: click it on the tab with the music, and that sound goes to the visualizer. `given` in `src/e_ears.js` is the page's side. Chrome mutes the music tab meanwhile, so the page plays the sound out loud.
+
+Tested on the laptop (1 January 2027, Chrome 159) in a separate Chrome profile with a made-up song: no bar on either tab, locked on at 92 bpm, and stopping, starting again, closing the music, and a page that was open before the add-on all work. Sharing the old way in the same test did show the bar.
+
+Julian said to put it live the same day. Not checked by Claude: Spotify itself, and the TV.
+
+- If the page was never clicked, Chrome keeps it silent. It asks for one click.
+- It only works in Chrome, on the web player. For the Spotify app, "hear this computer" with the entire screen is still the way.
+- It is added by hand with "Load unpacked", so the `addon` folder has to stay where it is. After changing it, press the round arrow on its card in chrome://extensions.
 
 ## Later ideas
 - `drafts/round-two`: three more looks (silk, room, rays). Silk was too faint. Needs `anybody.woff2` from `src/` beside it to build.

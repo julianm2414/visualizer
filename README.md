@@ -20,6 +20,10 @@ In Chrome, play music in one tab, open this page in another, click "hear this co
 
 The look called "swirl" plays old music player swirls behind the creature: 219 MilkDrop presets, run by Butterchurn. Right arrow for another, left arrow to go back, K to keep one for that artist. They can wear the record's colours, and the creature can step aside.
 
+### Without Chrome's "Sharing" bar
+
+The small Chrome add-on in `addon/` hands over a tab's sound with one click, so Chrome puts no bar on the picture. To add it, open `chrome://extensions`, switch on Developer mode, press "Load unpacked", and pick the `addon` folder. Then click it on the tab with the music, or press Alt and V there. It only hears the tab you click it on, and nothing is recorded, kept or sent.
+
 ## How it is put together
 
 `index.html` is the whole site. It is built from the pieces in `src/` by running `python3 src/build.py`. On Windows, `tools/laptop.ps1` builds it and shows it at http://localhost:8000, with nothing to install.
