@@ -3,7 +3,7 @@
 Read this first. Julian is a beginner at code, so explain things plainly, and ask before putting anything live.
 
 - `main` is the live page: https://julianm2414.github.io/visualizer/ . Pushing to it updates the page in a minute or two.
-- `swirl` (this branch) is unfinished and **not live**. It has everything in `main` plus the old-music-player swirls.
+- `swirl` is the branch the old-music-player swirls were made on. Julian said to put them live on 1 January 2027, so `main` has them too.
 
 ## What he wants
 His own Windows Media Player for his own Spotify, mainly on his TV, and a really cool one. The creature stays the star. He wants to flip through the swirls and change them himself.
@@ -11,7 +11,7 @@ His own Windows Media Player for his own Spotify, mainly on his TV, and a really
 ## How he uses it (works, he says it is really on beat)
 Windows laptop, Chrome, cast to a Roku TV with Windows+K. Spotify's web player is in one tab and this page in another. He clicks "hear this computer" and shares the Spotify tab with its sound. Refreshing the page means sharing again.
 
-## Unfinished here: the swirl
+## The swirl
 MilkDrop swirls from Butterchurn (MIT licence, credits are at the top of `milk.js`, keep them) play behind the creature.
 
 Written, and seen working in a few still pictures:
@@ -20,16 +20,20 @@ Written, and seen working in a few still pictures:
 - Controls: another, back, keep it (for that artist), its own colours or the record's, with or without the creature. Keys: right, left, K. F fills the screen.
 - On auto, each part of a song gets its own swirl and gets it back when that part returns.
 
-Not done or not checked:
-1. The last change was never looked at: the swirl goes darker around the creature, and the creature is brighter. Before it, the creature got lost in front of bright red.
-2. Without the creature was never seen. The test ran out of time.
-3. Speed. Two things are drawn at once. Try it on the real laptop, watch for a hiccup when the swirl changes, and make the swirl smaller if it is slow (`big` in `pour`).
-4. No tests have been run again on the older parts since this was added, including the phone.
-5. If `milk.js` does not load, it should fall back to auto. Not tested.
-6. README needs a line about Butterchurn and the laptop.
-7. Flashing was only judged on the swirl alone, with one song.
+Checked on the real laptop (1 January 2027, Intel Arc 140T, 1920x1200), in the Claude app's browser:
+1. The creature stands out, even in front of nearly white swirls.
+2. Without the creature works. It was about 40% too dim, so now the swirl keeps its own light when it is alone.
+3. Speed: a steady 60 frames a second, also while swirls change. No swirl needed to be smaller. If a test shows gaps of exactly one second, the window was covered, and the browser slowed it down.
+4. All 12 older looks still draw, in a phone-sized window. A phone never fetches `milk.js` unless "swirl" is picked.
+5. If `milk.js` does not load, it goes back to auto and now says why. Before, "it picks." covered the message.
+6. Flashing, on the finished picture, for the 20 swirls that flash most: at most 1.2 a second with the creature (12 tried), 2.8 without. The usual safe limit is 3.
 
-To try it: run `python3 src/build.py`, then `python3 -m http.server` in this folder, and open http://localhost:8000 in Chrome. Spotify login only works at the real address.
+Not checked:
+- Hearing Spotify from its tab with the swirl on, and the TV. Only Julian can share the tab.
+- A real iPhone. The tests in `tests/` were not run, because this laptop has no Node or Python.
+- Flashing with more than one song.
+
+To try it: `powershell -ExecutionPolicy Bypass -File tools\laptop.ps1`, or on Linux `python3 src/build.py` and then `python3 -m http.server`. Open http://localhost:8000 in Chrome. Spotify login only works at the real address.
 
 ## Parked: Chrome's "Sharing" banner
 Chrome shows a banner while a tab is shared, even in full screen and in windows the page opens (tested). Julian said leave it for another time. `drafts/banner-addon` is an idea that has never been run: a small Chrome add-on that hands the tab's sound over without the share box. `p48.py` is the change the page needs for it.
