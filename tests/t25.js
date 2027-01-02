@@ -1,0 +1,6 @@
+// a whole song through the listening path, in tv mode. does the picture hit early by the right amount?
+const H = require('./h.js'), fs = require('fs'); const [tv = 1, late = 180, secs = 88] = process.argv.slice(2).map(Number);
+(async () => { const h = await H.open({ w: 320, h: 180, pcm: 'ears/whole_room.s16' }); await h.step(2); await h.ev(`tv = ${!!tv}; late = ${late}; demo(); stopAll(); audio(); src = 'mic'; lines(); window.__t0 = window.__t(); window.__log = []; window.__k = 0; window.__look = ''; window.__say = '';
+  const f0 = hit, c0 = clap; window.__K = []; window.__S = []; hit = f => { __K.push([(__t() - __t0) / 1000, f]); return f0(f); }; clap = f => { __S.push([(__t() - __t0) / 1000, f]); return c0(f); };`);
+  for (let s = 0; s < secs; s += 1) { await h.step(60, 1000 / 60); const l = JSON.parse(await h.ev("JSON.stringify([((__t() - __t0) / 1000).toFixed(1), lookNow(), $('say').textContent, +ears.sure.toFixed(2), ears.part && ears.part.id, ears.part && ears.part.n, +boost.toFixed(2), shotN, +heat.toFixed(2), +snd.groove.toFixed(2), hatch ? hatch.at : -1])")); if (s % 4 === 0) console.log(l.join(' | ')); }
+  fs.writeFileSync('k_' + tv + '.json', JSON.stringify(await h.ev("({ K: __K, S: __S })"))); console.log(h.errs.filter(e => !/Driver/.test(e)).slice(0, 5)); await h.b.close(); })();

@@ -3,7 +3,6 @@
 let ac = null, an = null, tdat = null, ears = null, src = 'idle', el = null, stream = null, tape = null; const snd = { bass: 0, mid: 0, high: 0, kick: 0, snare: 0, hat: 0, sing: 0, tone: .5, pulse: 0, groove: 0, rock: 0, frac: 0, wave: 9, burst: 0, flash: 0 }, spec = new Float32Array(64), line = new Uint8Array(64 * 4); let lastKick = 0, lastClap = 0, lastTick = 0, hits = 0, lull = 0, lowAvg = .2, head = 0, headT = 0, note = 0, noteAt = 0, life = 1.5, lifeE = .5, twist = 1, hseed = 0, spinV = 0, fed = 0, lastB = null, lockAt = 0, srcAt = 0, statAt = 0, heard = 0, partsSeen = 0, keySide = 1;
 /* a tv shows the picture a little after the sound, because mirroring takes time. late is how many thousandths of a second, and everything is drawn that much early to make up for it */
 /* a computer can hear itself. then nothing goes through the air, so it needs no microphone, and the music can come out of whatever the computer is plugged into */
-const pc = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), gadget = pc ? 'computer' : 'phone'; document.body.classList.toggle('pc', pc);
 let lead = clamp(+(store.get('lead') || 0) || 0, -400, 400), lag = null;
 let tv = !pc && store.get('tv') === '1', late = clamp(+(store.get('late') || 180) || 180, 0, 700);
 /* what the creature can feel right now: thirty slices of the sound from low to high, this frame and the last one */
@@ -25,7 +24,7 @@ function tick(f) { const n = performance.now(); snd.hat = Math.max(snd.hat, f); 
 /* the beat itself, which it can see coming once it has worked out the tempo */
 function onBeat(k, sure) { if (performance.now() - lastKick > 130) hit(.3 + .25 * sure); onShot(k); if (k % 32 === 0 && sceneT > 70) nextScene(); if (k % 4 === 0 && noteNew >= 0) pitch(noteNew, performance.now()); } let noteNew = -1;
 /* a new part of the song. if it has been here before, the look comes back with it, bigger each time */
-function onPart(p) { if (src !== 'idle' && src !== 'tap') { nextScene(p.id); boost = clamp((p.n - 1) * .34, 0, 1); partSay = p.n > 1 ? 'this part again. it remembers.' : ''; if (p.n > 1) { snd.burst = calm ? 0 : Math.max(snd.burst, .25); } newShot(true); } } let partSay = '';
+function onPart(p) { if (src !== 'idle' && src !== 'tap') { MK.turn = p.id; nextScene(p.id); boost = clamp((p.n - 1) * .34, 0, 1); partSay = p.n > 1 ? 'this part again. it remembers.' : ''; if (p.n > 1) { snd.burst = calm ? 0 : Math.max(snd.burst, .25); } newShot(true); } } let partSay = '';
 /* a drop: it went quiet, then it came back hard. everything goes at once */
 function dropHit() { lull = 0; snd.burst = calm ? 0 : .8; snd.flash = calm ? 0 : 1; bolt = calm ? 0 : 1; snd.kick = 1; snd.wave = 0; sym = [5, 6, 8, 10, 12][Math.random() * 5 | 0]; newShot(true); splat(0, 0, 0, 0, 2.4); if (sceneT > 20 && snd.groove < .4) nextScene(); }
 /* ================= by heart. an iphone will not let a page listen while the sound goes to a tv. so it listens once, on the phone, and writes down every kick, snare, hat, voice and beat as numbers, fifty times a second. on the tv the microphone stays off, and it dances from what it wrote down ================= */

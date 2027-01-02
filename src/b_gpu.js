@@ -2,6 +2,7 @@
 const CLIENT = 'b0e0137cf33449d8a7012214de5aac49', HOME = 'https://julianm2414.github.io/visualizer/';
 const $ = i => document.getElementById(i), say = t => { saidAt = performance.now(); $('say').textContent = t; }; let saidAt = 0;
 const store = { get(k) { try { return localStorage.getItem('viz-' + k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('viz-' + k) : localStorage.setItem('viz-' + k, v); } catch (e) {} } };
+const pc = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), gadget = pc ? 'computer' : 'phone'; document.body.classList.toggle('pc', pc);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2;
 
 /* ================= drawing set-up ================= */
@@ -175,7 +176,7 @@ void main(){vec2 c=(v-.5)*asp;float r=length(c)+1e-4,k60=dt*60.;
 const BLUR = prog(FULL, `in vec2 v;out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture(t,v).rgb*.227;c+=(texture(t,v+d*1.38).rgb+texture(t,v-d*1.38).rgb)*.316;c+=(texture(t,v+d*3.23).rgb+texture(t,v-d*3.23).rgb)*.0703;o=vec4(c,1);}`);
 
 /* ---- the last pass: glow, tape, lens, liquid shine, grain ---- */
-const OUT = prog(FULL, NOISE + `in vec2 v;out vec4 o;uniform sampler2D t,g,g2,wd,ry;uniform float ray,shore;uniform vec3 bg,c2;uniform float T,kick,bass,vhs,mosh,chr,blm,sat,fold,liq,wor,duck,sym,flash;uniform vec2 px,asp;
+const OUT = prog(FULL, NOISE + `in vec2 v;out vec4 o;uniform sampler2D t,g,g2,wd,ry,mk;uniform float ray,shore,milk,dye,lone;uniform vec3 c1,c3;uniform vec3 bg,c2;uniform float T,kick,bass,vhs,mosh,chr,blm,sat,fold,liq,wor,duck,sym,flash;uniform vec2 px,asp;
 vec3 S(vec2 u,float s){return vec3(texture(t,u+vec2(s,0)).r,texture(t,u).g,texture(t,u-vec2(s,0)).b);}
 float L(vec2 u){return dot(texture(t,u).rgb*.35+texture(g,u).rgb*.65,vec3(.3,.5,.2));}
 void main(){vec2 u=v;
@@ -184,7 +185,9 @@ void main(){vec2 u=v;
  float s=chr+vhs*.0055+mosh*(.002+.014*kick);vec3 c=S(u,s),b=texture(g,u).rgb,b2=texture(g2,u).rgb;float cov=texture(t,u).a;
  if(liq>.01){vec2 e=px*2.6;float h=L(u),hx=L(u+vec2(e.x,0.))-L(u-vec2(e.x,0.)),hy=L(u+vec2(0.,e.y))-L(u-vec2(0.,e.y));vec3 n=normalize(vec3(-hx,-hy,.10)),l=normalize(vec3(.5*sin(T*.3),.75,.65));float df=max(dot(n,l),0.),sp=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),60.)*smoothstep(.03,.2,h);vec3 q=c*(.30+1.05*df)+sp*(.28+.7*c)+c2*pow(1.-n.z,1.5)*.28*smoothstep(.02,.2,h);c=mix(c,q,liq);}
  if(vhs>.01){vec3 bl=(texture(t,u+vec2(.012,0)).rgb+texture(t,u-vec2(.012,0)).rgb)*.5;float y=dot(c,vec3(.3,.59,.11));c=mix(c,y+(bl-dot(bl,vec3(.3,.59,.11)))*1.3,vhs*.5);}
- vec3 wo=texture(wd,u).rgb;c=c*(1.-.2*duck)+wo*wor*(1.-.7*duck*step(wor,1.01))*(1.-cov)*(1.-.7*clamp(dot(c,vec3(.4)),0.,1.));
+ vec3 wo=texture(wd,u).rgb;float dk=.7*duck*step(wor,1.01);
+ if(milk>.01){/* the swirl, far behind. it goes dark around the creature so the creature always stands out, and it can wear the record's colours */vec3 m=texture(mk,u).rgb;m*=m*(.35)+.65;float y=dot(m,vec3(.3,.59,.11));vec3 dy=mix(c2*.9,c1,smoothstep(.05,.45,y));dy=mix(dy,mix(c3,vec3(1.),.35),smoothstep(.5,1.,y));m=mix(m,dy*(y*1.5+.02),dye);m*=mix(1.,.16,smoothstep(.008,.13,dot(b2,vec3(.45))+dot(b,vec3(.25))+cov*.3))*(1.-.12*lone)+0.;wo=mix(wo,m*.92,milk);dk*=1.-.75*milk;}
+ c=c*(1.-.2*duck)+wo*wor*(1.-dk)*(1.-cov)*(1.-.7*clamp(dot(c,vec3(.4)),0.,1.));
  c+=(b*blm+b2*blm*.55)*(1.+kick*.15+flash)+texture(ry,u).rgb*ray;float r=length((v-.5)*vec2(1.,.8));c+=bg*(1.15-r)*(.5+bass*.55)*(1.-cov)*(1.-shore);
  float gy=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(gy),c,sat));c=mix(c,c*vec3(1.1,.99,.84)+vec3(.05,.03,.035),vhs);c*=1.-vhs*.12*step(.5,fract(gl_FragCoord.y/3.));
  c+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*(.022+vhs*.085+mosh*.03);c*=1.-r*r*.85;float hi=max(c.r,max(c.g,c.b))+1e-4,to=hi<.55?hi:.55+.45*(1.-exp(-(hi-.55)*1.15));c*=to/hi;c=mix(c,vec3(to),smoothstep(1.1,4.5,hi)*.55);o=vec4(c,1);}`);

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Song creatures",
+  "version": "1.0",
+  "description": "Click it while a tab is playing music, and the visualizer dances to that tab. Nothing is recorded, kept or sent.",
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Dance to this tab", "default_icon": "icon.png" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+V" } } },
+  "permissions": ["tabCapture", "activeTab"],
+  "host_permissions": ["https://julianm2414.github.io/visualizer/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://julianm2414.github.io/visualizer/*"], "js": ["bridge.js"], "run_at": "document_start" }]
+}
