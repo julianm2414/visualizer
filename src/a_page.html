@@ -27,7 +27,7 @@ u { text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoratio
 #notes, #looks { transition: opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1); }
 #notes { position: fixed; left: calc(18px + var(--l)); top: calc(20px + var(--t)); width: min(56vw, 330px); }
 #notes > * { display: block; min-height: 40px; padding: 9px 0; }
-#notes p { margin: 0; } #ways { min-height: 0; padding: 0 0 10px; opacity: .8; } #ways button, #nudge button, #deck button { padding: 8px 0; margin: -8px 0; }
+#notes p { margin: 0; } #ways, #how { min-height: 0; padding: 0 0 10px; opacity: .8; } #how b { font-weight: 750; } .pc.quiet canvas { cursor: none; } #ways button, #nudge button, #deck button { padding: 8px 0; margin: -8px 0; }
 #nudge, #deck { min-height: 0; padding: 0 0 10px; opacity: .8; }
 #say { color: var(--hi); font-weight: 650; }
 #looks { position: fixed; right: 0; top: calc(14px + var(--t)); padding: 6px calc(18px + var(--r)) 6px 40px; touch-action: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
@@ -53,12 +53,14 @@ input { display: none; }
 <div id="shade"></div>
 <section id="notes" aria-label="What it is doing">
   <button id="mic"></button>
-  <p id="ways">or <button id="tap"><u>tap the beat</u></button>, <button id="file"><u>give it a file</u></button>, <button id="test"><u>make a beat up</u></button>.</p>
+  <p id="how">your browser will ask what to share. pick <b>the tab spotify is in</b>, or <b>entire screen</b> if it's the spotify app. make sure the <b>audio switch</b> is on, then press share. only the sound is used.</p>
+  <p id="ways">or <button id="room"><u>listen to the room</u></button><span id="roomw">, </span><button id="tap"><u>tap the beat</u></button>, <button id="file"><u>give it a file</u></button>, <button id="test"><u>make a beat up</u></button>.</p>
   <button id="spot"></button>
   <button id="here"></button>
   <p id="deck"><button id="back"><u>back</u></button>, <button id="hold"><u>pause</u></button>, <button id="skip"><u>next</u></button>.</p>
   <button id="tvb"></button>
   <p id="nudge"><button id="line"><u>line it up</u></button><span id="nudgew">, or a bit </span><button id="soon"><u>sooner</u></button>, <button id="later"><u>later</u></button>.</p>
+  <button id="full"></button>
   <button id="gard"></button>
   <button id="rec"></button>
   <button id="next"><u>next song</u>.</button>
